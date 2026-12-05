@@ -1,72 +1,42 @@
-import React, { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Github, Linkedin, MessageCircle } from 'lucide-react';
+import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, ArrowRight, Github, Linkedin, MessageCircle, Terminal, Database, Layers, Monitor } from 'lucide-react';
 
-interface WordsPullUpProps {
-  text: string;
-  className?: string;
-  showAsterisk?: boolean;
-  style?: CSSProperties;
-}
-export function WordsPullUp({ text, className = '', showAsterisk = false, style }: WordsPullUpProps) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true });
+type Contacts = { linkedin: string; github: string; whatsapp: string };
+interface PrismaHeroProps { name: string; demo: string; preview: string; contacts: Contacts }
+const links = [['Sobre', '#sobre'], ['Projeto', '#projetos'], ['Contato', '#contato']];
+
+export function PrismaHero({ name, demo, preview, contacts }: PrismaHeroProps) {
   const reduce = useReducedMotion();
-  const words = text.split(' ');
-  return <span ref={ref} className={`inline-flex flex-wrap ${className}`} style={style}>
-    {words.map((word, i) => <motion.span key={i} className="relative inline-block"
-      initial={reduce ? false : { y: 20, opacity: 0 }}
-      animate={inView || reduce ? { y: 0, opacity: 1 } : {}}
-      transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : i * 0.08, ease: [0.16, 1, 0.3, 1] }}
-      style={{ marginRight: i === words.length - 1 ? 0 : '0.2em' }}>
-      {word}{showAsterisk && i === words.length - 1 && <span aria-hidden="true" className="absolute top-[0.3em] -right-[0.35em] text-[0.3em]">*</span>}
-    </motion.span>)}
-  </span>;
-}
-
-interface PrismaHeroProps {
-  name: string;
-  demo: string;
-  poster: string;
-  video: string;
-  contacts: { linkedin: string; github: string; whatsapp: string };
-}
-const navItems = [['Início', '#inicio'], ['Sobre', '#sobre'], ['Projeto', '#projetos'], ['Contato', '#contato']];
-
-export function PrismaHero({ name, demo, poster, video, contacts }: PrismaHeroProps) {
-  const reduce = useReducedMotion();
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(false);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (reduce || paused) videoRef.current?.pause();
-    else videoRef.current?.play().catch(() => {});
-  }, [reduce, paused]);
-  return <section id="inicio" className="prisma-hero relative isolate overflow-hidden rounded-2xl md:rounded-[2rem]" aria-labelledby="hero-title" style={{ backgroundImage: `url('${poster}')` }}>
-    {!reduce && !failed && <video ref={videoRef} autoPlay loop muted playsInline preload="metadata" poster={poster}
-      aria-hidden="true" tabIndex={-1} className="absolute inset-0 h-full w-full object-cover" src={video}
-      onError={() => setFailed(true)} />}
-    <div aria-hidden="true" className="prisma-shade pointer-events-none absolute inset-0" />
-    <nav aria-label="Navegação principal" className="prisma-nav absolute left-1/2 top-0 z-20 -translate-x-1/2">
-      {navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
-    </nav>
-    {!reduce && !failed && <button type="button" className="prisma-pause absolute right-4 top-4 z-20" onClick={() => setPaused(p => !p)}>{paused ? 'Reproduzir vídeo' : 'Pausar vídeo'}</button>}
-    <div className="prisma-content absolute inset-x-0 bottom-0 grid items-end gap-6 px-6 pb-8 md:px-10 lg:grid-cols-[1.5fr_1fr] lg:gap-10 lg:pb-12">
-      <div className="min-w-0">
-        <p className="prisma-kicker">Suporte e infraestrutura de TI</p>
-        <h1 id="hero-title" className="prisma-name"><WordsPullUp text={name} /></h1>
-      </div>
-      <motion.div className="prisma-copy" initial={reduce ? false : { y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.45 }}>
-        <p className="prisma-role">Analista de Suporte N1/N2</p>
-        <p className="prisma-desc">Suporte técnico, infraestrutura e banco de dados. Soluções para manter sistemas em operação.</p>
-        <div className="prisma-actions flex flex-wrap items-center gap-3">
-          <a className="prisma-cta" href={demo} target="_blank" rel="noopener noreferrer">Ver PDV Docs <span><ArrowRight size={18} aria-hidden="true" /></span></a>
-          {[[contacts.linkedin, 'LinkedIn', Linkedin], [contacts.github, 'GitHub', Github], [contacts.whatsapp, 'WhatsApp', MessageCircle]].map(([href, label, Icon]) => {
-            const ContactIcon = Icon as typeof Github;
-            return <a key={String(label)} className="prisma-social" href={String(href)} aria-label={String(label)} title={String(label)} target="_blank" rel="noopener noreferrer"><ContactIcon size={20} aria-hidden="true" /></a>;
-          })}
-        </div>
+  const animation = (delay = 0) => ({
+    initial: reduce ? false as const : { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reduce ? 0 : .65, delay: reduce ? 0 : delay },
+  });
+  return <>
+    <header className="masthead" id="inicio">
+      <a className="brand" href="#inicio" aria-label="Início do portfólio"><span className="brand-mark"><Terminal size={20}/></span><span>tiago<span className="brand-dot">.</span>pereira</span></a>
+      <nav aria-label="Navegação principal">{links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</nav>
+      <a className="header-link" href={contacts.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15}/></a>
+    </header>
+    <section className="prisma-hero" aria-labelledby="hero-title">
+      <motion.div className="hero-copy" {...animation()}>
+        <p className="eyebrow"><span className="signal"/> SUPORTE &amp; INFRAESTRUTURA DE TI</p>
+        <h1 id="hero-title">{name.split(' ').map((word,i) => <motion.span key={i} {...animation(.08 + i*.09)}>{word}{i === 0 ? ' ' : ''}</motion.span>)}</h1>
+        <p className="hero-role">Analista de Suporte <span>N1/N2</span></p>
+        <p className="hero-desc">Atuo com suporte técnico, infraestrutura e banco de dados para manter sistemas em operação.</p>
+        <div className="hero-actions"><a className="button primary" href={demo} target="_blank" rel="noopener noreferrer">Explorar PDV Docs <ArrowUpRight size={19}/></a><a className="button secondary" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">Entrar em contato <ArrowRight size={17}/></a></div>
+        <div className="socials"><a href={contacts.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={17}/> LinkedIn</a><a href={contacts.github} target="_blank" rel="noopener noreferrer"><Github size={17}/> GitHub</a><a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={17}/> WhatsApp</a></div>
       </motion.div>
-    </div>
-  </section>;
+      <motion.article id="projetos" className="feature" {...animation(.22)}>
+        <div className="feature-top"><span><span className="signal"/> PROJETO EM DESTAQUE</span><span className="feature-number">01 / 01</span></div>
+        <a className="feature-window" href={demo} target="_blank" rel="noopener noreferrer" aria-label="Abrir demonstração do PDV Docs">
+          <div className="window-bar"><span className="window-dots"><i/><i/><i/></span><span>PDV Docs · Demonstração</span><ArrowUpRight size={14}/></div>
+          <img src={preview} alt="Tela inicial da demonstração pública do PDV Docs" width="1100" height="700" fetchPriority="high"/>
+        </a>
+        <div className="feature-bottom"><div><h2>PDV Docs<span className="brand-dot">.</span></h2><p>Documentação técnica para automação comercial.</p></div><a className="feature-arrow" href={demo} target="_blank" rel="noopener noreferrer" aria-label="Explorar projeto"><ArrowUpRight size={24}/></a></div>
+      </motion.article>
+    </section>
+    <div className="skills" aria-label="Competências principais"><span className="skills-label">ÁREAS DE ATUAÇÃO</span><span><Terminal size={21}/> Linux</span><span><Database size={20}/> SQL / PostgreSQL</span><span><Monitor size={20}/> Windows</span><span><Layers size={20}/> Infraestrutura</span></div>
+  </>;
 }
