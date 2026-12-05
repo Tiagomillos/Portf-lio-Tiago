@@ -1,26 +1,35 @@
-# Portfólio TI — Tiago Pereira
+# Portfólio TI — Tiago Pereira | V4.0 Prisma
 
-Portfólio React/Vite com uma demonstração estática e independente do PDV Docs, aberta em nova aba. A demo usa HTML, CSS e JavaScript e fica em `public/pdv-docs-demo/`. Não existe integração com o sistema original, autenticação real, coleta de credenciais nem acesso a dados corporativos. Os favoritos e o tema são armazenados localmente no navegador.
+Hero cinematográfico adaptado do componente fornecido. Mantém o projeto Vite/React, contatos, endereço GitHub Pages e demo estática original.
 
-## Executar localmente
+## Atualizar
+Extraia o ZIP sobre a pasta original `C:\Users\Tiago\Desktop\portfolio-ti-v2`. Preserve `.git` e `.github`. O ZIP não inclui node_modules nem package-lock.json atualizado: o npm não estava acessível no ambiente de edição. Execute **npm install** (não npm ci) primeiro, para atualizar seu package-lock.json existente.
 
-```bash
+```powershell
 npm install
+npm run typecheck
 npm run dev
 ```
 
-Abra a URL indicada no terminal. Para testar o build: `npm run build` e `npm run preview`.
+Confira o vídeo, navegação, contatos e demo. Encerre com Ctrl+C e execute:
 
-## Publicar no GitHub Pages
+```powershell
+npm run build
+git status
+git add .
+git commit -m "Adiciona hero cinematografico Prisma ao portfolio"
+git push origin main
+```
 
-Crie um repositório público chamado `portfolio` e envie o conteúdo desta pasta (incluindo `.github`). Em Settings > Pages > Build and deployment, selecione GitHub Actions. O workflow incluído faz o build e publica a pasta dist quando houver um push em main (também pode ser executado manualmente em Actions). Aguarde o status da execução na interface do GitHub.
+## Estrutura
+- `src/components/ui/prisma-hero.tsx`: componente TSX reutilizável, com animações Framer Motion e ícones Lucide.
+- `src/main.jsx`: integração do hero; o restante do portfólio permanece em JSX.
+- `src/style.css`: CSS original + Tailwind e estilos isolados do hero.
+- `tailwind.config.cjs`, `postcss.config.cjs`, `tsconfig.json`, `vite.config.js`: configurações para Tailwind 3, TypeScript e alias `@/`.
+- `public/pdv-docs-demo`: demo preservada.
 
-Endereços previstos para o usuário Tiagomillos:
-- https://tiagomillos.github.io/portfolio/
-- https://tiagomillos.github.io/portfolio/pdv-docs-demo/
+O caminho `src/components/ui` (alias `@/components/ui`) segue a convenção shadcn e facilita separar componentes reutilizáveis. Não é necessário executar a CLI shadcn para este componente, que não utiliza componentes shadcn externos. Caso queira adicionar componentes shadcn depois, inicialize a CLI no projeto e revise as alterações propostas antes de aplicá-las, pois o projeto usa Tailwind 3 e CSS próprio.
 
-Os endereços só funcionarão depois de publicar com sucesso. O link da demo é relativo, então funciona também em outros nomes de repositório.
+O vídeo usa o endereço CloudFront fornecido. Se não carregar, a imagem local do portfólio é exibida; o usuário pode pausar o vídeo. Preferências de movimento reduzido desativam o vídeo e animações de entrada. A reprodução do vídeo remoto e o build real não foram verificados devido à indisponibilidade de acesso de rede. Confirme autorização para uso público do vídeo antes de publicar; substitua por arquivo próprio em `public/assets/` se necessário.
 
-## Privacidade
-
-A demo foi recriada com base em referências visuais, sem incorporar as capturas originais. Antes de publicar, confirme a autorização da empresa para divulgar o nome e a identidade visual do projeto. Não inclua o repositório interno, endereços privados, dados reais, credenciais ou procedimentos proprietários. Não adicione arquivos .env, dumps ou logs internos.
+A publicação deve usar o mesmo repositório e `base: './'`. Não publique credenciais ou informações corporativas. O número profissional de WhatsApp fica público no código do site, como na V3.
